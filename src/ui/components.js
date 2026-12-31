@@ -64,6 +64,46 @@ async function tmdbPoster(film) {
   } catch { return null; }
 }
 
+/* The poster's signature colour: the most prominent vivid hue, ignoring near-black, near-white and grey */
+export function accent(data) {
+  const bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    const light = (max + min) / 510;
+    if (d < 40 || light < .15 || light > .85) continue;
+    const hue = ((max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4) + 6) % 6;
+    const sat = d / (255 - Math.abs(max + min - 255));
+    const weight = sat * sat * (1 - Math.abs(light - .5));
+    const bin = bins[Math.floor(hue * 4) % 24];
+    bin[0] += weight; bin[1] += hue * 60 * weight; bin[2] += sat * weight; bin[3] += light * weight;
+  }
+  const [w, h_, s, l] = bins.reduce((a, b) => (b[0] > a[0] ? b : a));
+  if (w < data.length / 4 * .004) return '#d9d2c3'; // black-and-white posters stay ivory
+  return `hsl(${Math.round(h_ / w)} ${Math.round(Math.max(.55, s / w) * 100)}% ${Math.round(Math.min(.7, Math.max(.52, l / w)) * 100)}%)`;
+}
+
+function tint(box, src) {
+  const id = `noir-edge:${src}`;
+  try { const saved = localStorage.getItem(id); if (saved) return box.style.setProperty('--edge', saved); } catch {}
+  const probe = new Image();
+  probe.crossOrigin = 'anonymous';
+  probe.referrerPolicy = 'no-referrer';
+  probe.onload = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 40; canvas.height = 60;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(probe, 0, 0, 40, 60);
+      const colour = accent(ctx.getImageData(0, 0, 40, 60).data);
+      box.style.setProperty('--edge', colour);
+      localStorage.setItem(id, colour);
+    } catch { /* unreadable image or full storage: keep what is shown */ }
+  };
+  // a separate address, so a copy cached without cross-origin permission is not reused
+  probe.src = src + (src.includes('?') ? '&' : '?') + 'noir-edge=1';
+}
+
 /** TMDB is used first when a key is saved; then a saved poster; otherwise one is looked up on Wikipedia. */
 export function poster(film) {
   const box = h('div', { class: 'poster' },
@@ -76,6 +116,7 @@ export function poster(film) {
     const img = h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
     img.addEventListener('error', () => img.remove()); // offline: fall back to the NOIR placeholder
     box.append(img);
+    tint(box, src);
   };
   tmdbPoster(film).then(src => {
     if (src) show(src);
