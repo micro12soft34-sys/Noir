@@ -44,10 +44,8 @@ export function home({ open, add }) {
     h('p', {}, 'Add your first film, or restore a backup.'),
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn gold', onclick: add }, 'Add a film'), h('a', { class: 'btn', href: '#settings' }, 'Restore a backup')));
   const f = pickFeatured();
-  const recentNotes = store.films.filter(x => x.journal.notes.trim() || x.journal.entries.length)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
   return h('div', {},
-    h('div', { class: 'hero' }, poster(f),
+    h('div', { class: 'hero', onclick: e => { if (!e.target.closest('button, a')) open(f.id); } }, poster(f),
       h('div', {},
         h('p', { class: 'eyebrow' }, f.status === 'watched' ? 'From your archive' : 'Tonight’s screening'),
         h('h1', { dir: 'auto' }, f.title),
@@ -58,14 +56,7 @@ export function home({ open, add }) {
           h('button', { type: 'button', class: 'btn', onclick: () => { featuredId = null; dispatchEvent(new Event('noir:render')); } }, 'Show another')))),
     statTiles(),
     h('section', {}, h('div', { class: 'row spread' }, h('h2', {}, 'Recently added'), h('a', { href: '#collection' }, 'Explore the collection')),
-      films(store.films.slice(0, 6), open, 'grid strip')),
-    h('section', {}, h('div', { class: 'row spread' }, h('h2', {}, 'From your journal'), h('a', { href: '#journal' }, 'Open journal')),
-      recentNotes.length ? h('div', { class: 'cards' }, recentNotes.map(x => {
-        const e = x.journal.entries.at(-1);
-        return h('div', { class: 'entry' }, h('h3', { dir: 'auto' }, x.title),
-          h('p', { dir: 'auto', class: 'pre' }, String(x.journal.notes || e?.impact || e?.letter || e?.scene || 'A saved memory').slice(0, 160)),
-          h('button', { type: 'button', class: 'btn', onclick: () => open(x.id, 'journal') }, 'Read'));
-      })) : h('p', { class: 'empty' }, 'Nothing written yet.')));
+      films(store.films.slice(0, 6), open, 'grid strip')));
 }
 
 const STATUS = { all: 'All films', watchlist: 'Watchlist', watched: 'Watched', favorites: 'Favorites', rated: 'My rated films' };

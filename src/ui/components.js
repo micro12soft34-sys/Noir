@@ -85,6 +85,33 @@ export function poster(film) {
   return box;
 }
 
+/** Large faded picture behind the film page: a TMDB scene when a key is saved, otherwise the poster. */
+export function still(film, art) {
+  const el = h('div', { class: 'still', 'aria-hidden': 'true' });
+  let scene = false;
+  const paint = url => { el.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`; };
+  const usePoster = img => { if (!scene && img?.tagName === 'IMG') paint(img.src); };
+  art.addEventListener('load', e => usePoster(e.target), true);
+  tmdbScene(film).then(url => { if (url) { scene = true; paint(url); } else usePoster(art.querySelector('img')); });
+  return el;
+}
+
+async function tmdbScene(film) {
+  const own = film.backdropUrl && safeUrl(film.backdropUrl);
+  if (own) return own;
+  try {
+    const key = localStorage.getItem(TMDB_KEY);
+    if (!key) return null;
+    const token = key.startsWith('eyJ');
+    const url = new URL('https://api.themoviedb.org/3/search/movie');
+    url.search = new URLSearchParams({ query: film.title, ...(film.releaseYear && { year: film.releaseYear }), ...(!token && { api_key: key }) });
+    const res = await fetch(url, { referrerPolicy: 'no-referrer', headers: token ? { Authorization: `Bearer ${key}` } : {} });
+    if (!res.ok) return null;
+    const hit = (await res.json()).results?.find(m => m.backdrop_path && [m.title, m.original_title].some(t => norm(t) === norm(film.title)));
+    return hit ? `https://image.tmdb.org/t/p/w1280${hit.backdrop_path}` : null;
+  } catch { return null; }
+}
+
 export function credits(film) {
   const source = film.metadataSource;
   if (!source || typeof source !== 'object') return null;

@@ -131,43 +131,13 @@ function keyPanel() {
 new MutationObserver(keyPanel).observe(document.getElementById('main'), { childList: true });
 keyPanel();
 
-/* Cinema backdrop: a projector beam with dust, red curtain glow and film grain */
-const canvas = h('canvas', { class: 'backdrop', 'aria-hidden': 'true' });
-document.body.prepend(canvas);
-const ctx = canvas.getContext('2d');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const dust = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .4, v: Math.random() * .5 + .2 }));
-let px = .5, last = 0;
-addEventListener('pointermove', e => { px = e.clientX / innerWidth; });
-const glow = (x, y, r, color) => {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, color); g.addColorStop(1, 'transparent');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
-};
-let aim = .5;
-function draw(time) {
-  if (!still) requestAnimationFrame(draw);
-  if (time - last < 33) return;
-  last = time;
-  const w = canvas.width = innerWidth, ht = canvas.height = innerHeight, t = time / 1000;
-  glow(0, ht * (.6 + Math.sin(t / 5) * .15), w * .8, '#7a0f2266');
-  glow(w, ht * (.4 + Math.cos(t / 6) * .15), w * .8, '#5c0a1a66');
-  aim += (px - aim) * .04;
-  const end = w * (.2 + aim * .6 + Math.sin(t / 4) * .15);
-  const flicker = .09 + Math.random() * .025;
-  for (const spread of [.55, .35, .18]) {
-    const g = ctx.createLinearGradient(w / 2, 0, end, ht);
-    g.addColorStop(0, `rgba(240,232,216,${flicker})`); g.addColorStop(1, 'rgba(240,232,216,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(w / 2 - 6, -10); ctx.lineTo(w / 2 + 6, -10);
-    ctx.lineTo(end + w * spread, ht); ctx.lineTo(end - w * spread, ht); ctx.fill();
-  }
-  ctx.fillStyle = '#f0e8d877';
-  for (const d of dust) {
-    ctx.beginPath();
-    ctx.arc((d.x + Math.sin(t * d.v + d.y * 9) * .03) * w, ((d.y + t * d.v * .012) % 1) * ht, d.r, 0, 7);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#ffffff14';
-  for (let i = 0; i < 250; i++) ctx.fillRect(Math.random() * w, Math.random() * ht, 1.5, 1.5);
-}
-requestAnimationFrame(draw);
+/* The top bar lifts like a curtain on the way down and drops on the way up */
+const bar = document.querySelector('.top');
+let lastY = 0;
+addEventListener('scroll', () => {
+  const y = scrollY;
+  if (Math.abs(y - lastY) < 6) return;
+  bar.classList.toggle('up', y > lastY && y > 80);
+  lastY = y;
+}, { passive: true });
+bar.addEventListener('focusin', () => bar.classList.remove('up'));
