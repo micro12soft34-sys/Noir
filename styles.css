@@ -134,3 +134,7 @@ dialog{background:#06080d;border-color:#d8b56a44;border-radius:28px}
 .bar{height:10px;padding:2px;margin:8px 0;border-radius:99px;background:#ffffff0d;box-shadow:inset 0 1px 3px #000a;overflow:hidden}
 .bar i{border-radius:99px;min-width:6px;background:linear-gradient(90deg,#3d6fb5,#8fb3d9 45%,var(--goldl));box-shadow:0 0 10px #d8b56a66;transition:width .8s cubic-bezier(.2,.7,0,1)}
 .bar i[style*="width: 0%"]{visibility:hidden}
+/* words and numbers in a soft shade of the background blue; only NOIR stays gold */
+:root{--goldl:#9dbbe3}
+.eyebrow{color:var(--goldl)}
+.brand{color:#d8b56a}
