@@ -50,8 +50,7 @@ async function showScores(head) {
   const dlg = head.closest('.dlg');
   const title = dlg.querySelector('h2')?.textContent;
   const id = store.films.find(f => f.title === title)?.metadataSource?.externalId;
-  const box = h('div', { class: 'scores' });
-  head.after(box);
+  const box = dlg.querySelector('.scores');
   const q = encodeURIComponent(title);
   let data = { rows: [] };
   if (/^Q\d+$/.test(id)) {
@@ -63,8 +62,18 @@ async function showScores(head) {
       data = { rows: m.vote_count ? [`TMDB: ${m.vote_average.toFixed(1)}/10`] : [], imdb: m.imdb_id };
     } catch { /* offline */ }
   }
+  let imdbScore = null;
+  try {
+    const key = localStorage.getItem('noir-omdb-key');
+    if (key) {
+      const film = store.films.find(f => f.title === title);
+      const query = data.imdb ? { i: data.imdb } : { t: title, ...(film?.releaseYear && { y: film.releaseYear }) };
+      const res = await (await fetch('https://www.omdbapi.com/?' + new URLSearchParams({ apikey: key, ...query }), { referrerPolicy: 'no-referrer' })).json();
+      if (res.imdbRating && res.imdbRating !== 'N/A') { imdbScore = res.imdbRating; data.imdb = res.imdbID; }
+    }
+  } catch { /* offline */ }
   box.append(...[...new Set(data.rows)].slice(0, 4).map(t => h('span', { class: 'chip' }, t)),
-    h('span', { class: 'chip' }, link(data.imdb ? `https://www.imdb.com/title/${data.imdb}/` : `https://www.imdb.com/find/?q=${q}`, 'IMDb rating ↗')),
+    h('span', { class: 'chip' }, link(data.imdb ? `https://www.imdb.com/title/${data.imdb}/` : `https://www.imdb.com/find/?q=${q}`, imdbScore ? `IMDb ${imdbScore}/10` : 'IMDb rating ↗')),
     h('span', { class: 'chip' }, link(`https://www.rottentomatoes.com/search?search=${q}`, 'Rotten Tomatoes ↗')));
 }
 new MutationObserver(() => document.querySelectorAll('.film-head:not([data-fx])').forEach(head => {
@@ -124,6 +133,13 @@ function keyPanel() {
       location.reload();
     } catch { toast('This browser blocked saving the key.', { error: true }); }
   };
+  const omdb = h('input', { type: 'password', placeholder: 'OMDb API key (IMDb ratings)', autocomplete: 'off', 'aria-label': 'OMDb API key' });
+  try { omdb.value = localStorage.getItem('noir-omdb-key') || ''; } catch {}
+  omdb.addEventListener('change', () => {
+    try { localStorage.setItem('noir-omdb-key', omdb.value.trim()); toast('IMDb key saved.'); } catch { toast('This browser blocked saving the key.', { error: true }); }
+  });
+  main.append(h('div', { class: 'panel' }, h('h3', {}, 'IMDb ratings'), omdb,
+    h('p', { class: 'small muted' }, 'Get a free key at ', link('https://www.omdbapi.com/apikey.aspx', 'omdbapi.com'))));
   main.append(h('div', { class: 'panel', id: 'tmdb' }, h('h3', {}, 'TMDB posters'), input,
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn gold', onclick: save }, 'Save key')),
     h('p', { class: 'small muted' }, 'This product uses the TMDB API but is not endorsed or certified by TMDB. ', link('https://www.themoviedb.org', 'themoviedb.org'))));

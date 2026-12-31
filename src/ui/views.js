@@ -1,7 +1,7 @@
 /** Home, Collection and Favorites. */
 import { h } from './dom.js';
 import { store } from './store.js';
-import { poster, films, split } from './components.js';
+import { poster, films, split, titled } from './components.js';
 
 export const filters = { q: '', status: 'all', genre: '', year: '', country: '', rating: '', group: '', layout: 'grid' };
 export function showOnly(patch) {
@@ -48,7 +48,7 @@ export function home({ open, add }) {
     h('div', { class: 'hero', onclick: e => { if (!e.target.closest('button, a')) open(f.id); } }, poster(f),
       h('div', {},
         h('p', { class: 'eyebrow' }, f.status === 'watched' ? 'From your archive' : 'Tonight’s screening'),
-        h('h1', { dir: 'auto' }, f.title),
+        titled('h1', f),
         h('p', { class: 'muted' }, [f.releaseYear, f.director, f.runtimeMinutes && `${f.runtimeMinutes} min`].filter(Boolean).join(' · ')),
         f.overview && h('p', { dir: 'auto' }, f.overview.length > 260 ? `${f.overview.slice(0, 260)}…` : f.overview),
         h('div', { class: 'row' },

@@ -1,7 +1,7 @@
 /** Film dialog: Overview, My Journal, Archive, edit and delete. */
 import { h, toast, openDialog, confirmDialog, track, isDirty } from './dom.js';
 import { filmById, update, create, remove } from './store.js';
-import { poster, credits, stars, still } from './components.js';
+import { poster, credits, stars, still, titled } from './components.js';
 import { filmForm, readForm, searchPanel, mergeMetadata } from './add.js';
 import { generateId } from '../core/idGenerator.js';
 
@@ -63,13 +63,16 @@ export function openFilm(id, startTab = 'overview') {
     if (mode === 'edit') return body.replaceChildren(head, editor(film));
     let art, stage;
     body.replaceChildren(head,
-      stage = h('div', { class: 'film-stage' }, h('div', { class: 'film-head' }, art = poster(film), h('div', {},
-        h('h2', { dir: 'auto' }, film.title),
-        h('p', { class: 'muted' }, [film.releaseYear ?? 'Year unknown', film.runtimeMinutes && `${film.runtimeMinutes} min`, stars(film.userRating)].filter(Boolean).join(' · ')),
+      stage = h('div', { class: 'film-stage' }, titled('h2', film),
+        h('div', { class: 'film-head' }, art = poster(film), h('div', { class: 'facts' },
+          h('span', {}, String(film.releaseYear ?? 'Year unknown')),
+          h('span', {}, film.runtimeMinutes ? `${film.runtimeMinutes} min` : 'Runtime unknown'),
+          h('span', {}, film.userRating ? `Rated ${stars(film.userRating)}` : 'Not rated'))),
+        h('div', { class: 'scores' }, h('label', { class: 'chip my-rating' }, 'My rating', ratingSelect(film.userRating, { 'data-action': 'rating', onchange: e => apply({ userRating: e.target.value === '' ? null : Number(e.target.value) }) }))),
         h('div', { class: 'row' },
           h('button', { type: 'button', class: `btn ${film.status === 'watched' ? 'on' : 'gold'}`, 'data-action': 'watched', onclick: () => apply(f => ({ status: f.status === 'watched' ? 'watchlist' : 'watched' })) }, film.status === 'watched' ? '✓ Watched — mark unwatched' : 'Mark as watched'),
           h('button', { type: 'button', class: `btn${film.isFavorite ? ' on' : ''}`, 'data-action': 'favorite', 'aria-pressed': String(film.isFavorite), onclick: () => apply(f => ({ isFavorite: !f.isFavorite })) }, film.isFavorite ? '♥ Favorite' : '♡ Add to favorites')),
-        field('My rating', ratingSelect(film.userRating, { 'data-action': 'rating', onchange: e => apply({ userRating: e.target.value === '' ? null : Number(e.target.value) }) })))), still(film, art)),
+        still(film, art)),
       h('div', { class: 'tabs', role: 'tablist' }, [['overview', 'Overview'], ['journal', 'My Journal'], ['archive', 'Archive']].map(([key, label]) =>
         h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === key), 'data-tab': key, onclick: async () => { if (!await leave()) return; await flushNotes(); tab = key; draw(); } }, label))),
       h('div', { role: 'tabpanel' }, tab === 'overview' ? overview(film) : tab === 'journal' ? journal(film) : sessions(film)));

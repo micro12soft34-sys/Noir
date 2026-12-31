@@ -160,6 +160,49 @@ async function tmdbScene(film) {
   } catch { return null; }
 }
 
+/* The film's official title lettering (usually the one on the poster), from TMDB. Text stays as the fallback. */
+export function titled(tag, film) {
+  const el = h(tag, { class: 'film-title', dir: 'auto' }, h('span', {}, film.title));
+  tmdbLogo(film).then(src => {
+    if (!src) return;
+    const img = h('img', { src, alt: '', referrerpolicy: 'no-referrer' });
+    img.addEventListener('load', () => el.classList.add('has-logo'));
+    img.addEventListener('error', () => img.remove());
+    el.append(img);
+  });
+  return el;
+}
+
+async function tmdbLogo(film) {
+  try {
+    const key = localStorage.getItem(TMDB_KEY);
+    if (!key) return null;
+    const cache = `noir-logo:${film.title}|${film.releaseYear || ''}`;
+    const saved = localStorage.getItem(cache);
+    if (saved) return saved;
+    const token = key.startsWith('eyJ');
+    const get = async (path, params) => {
+      const url = new URL(`https://api.themoviedb.org/3/${path}`);
+      url.search = new URLSearchParams({ ...params, ...(!token && { api_key: key }) });
+      const res = await fetch(url, { referrerPolicy: 'no-referrer', headers: token ? { Authorization: `Bearer ${key}` } : {} });
+      return res.ok ? res.json() : {};
+    };
+    const source = String(film.metadataSource?.externalId || '');
+    let id = source.startsWith('tmdb:') ? source.slice(5) : null;
+    if (!id) {
+      const found = await get('search/movie', { query: film.title, ...(film.releaseYear && { year: film.releaseYear }) });
+      id = found.results?.find(m => [m.title, m.original_title].some(t => norm(t) === norm(film.title)))?.id;
+    }
+    if (!id) return null;
+    const logos = ((await get(`movie/${id}/images`, { include_image_language: 'en,ar,null' })).logos || []).filter(l => l.file_path.endsWith('.png'));
+    const logo = logos.find(l => l.iso_639_1 === 'en') || logos[0];
+    if (!logo) return null;
+    const src = `https://image.tmdb.org/t/p/w500${logo.file_path}`;
+    localStorage.setItem(cache, src);
+    return src;
+  } catch { return null; }
+}
+
 export function credits(film) {
   const source = film.metadataSource;
   if (!source || typeof source !== 'object') return null;
