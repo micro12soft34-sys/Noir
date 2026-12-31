@@ -138,3 +138,10 @@ dialog{background:#06080d;border-color:#d8b56a44;border-radius:28px}
 :root{--goldl:#9dbbe3}
 .eyebrow{color:var(--goldl)}
 .brand{color:#d8b56a}
+/* buttons and the line under the open section use the same soft blue */
+:root{--gold:#9dbbe3}
+.btn.gold{background:#9dbbe3;border-color:#9dbbe3;color:#08111f;box-shadow:0 6px 20px #24508a66}
+.btn.on{background:#101d33}
+nav a[aria-current],.quiet[aria-current]{border-bottom-color:#9dbbe3}
+.bar i{box-shadow:0 0 10px #9dbbe366}
+dialog{border-color:#9dbbe344}
