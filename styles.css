@@ -145,3 +145,15 @@ dialog{background:#06080d;border-color:#d8b56a44;border-radius:28px}
 nav a[aria-current],.quiet[aria-current]{border-bottom-color:#9dbbe3}
 .bar i{box-shadow:0 0 10px #9dbbe366}
 dialog{border-color:#9dbbe344}
+/* film page: title above the poster, facts centred beside it, small rating next to the scores */
+.film-title{font-family:var(--serif);margin:0 0 18px}
+.film-title img{display:none;max-width:min(320px,100%);max-height:110px;object-fit:contain;filter:drop-shadow(0 0 3px #fff6)}
+.film-title.has-logo img{display:block}
+.film-title.has-logo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.card .name{font-family:var(--serif);font-size:17px}
+.film-stage{padding-top:28px}
+.film-head{align-items:center;gap:14px}
+.facts{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.scores{align-items:center;margin:16px 0}
+.my-rating{display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 10px}
+.my-rating select{width:auto;min-height:32px;padding:2px 6px;font-size:13px;border:0;background:#101d33}
