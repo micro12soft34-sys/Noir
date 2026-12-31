@@ -98,35 +98,32 @@ dialog::backdrop{background:#000c}
   .grid,.grid.strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px}
 }
 
-/* ===== Noir theme: black = the night, crimson = the curtain, ivory = screen light ===== */
-:root{--bg:#0a0809;--char:#161113;--gold:#e9dfcc;--goldl:#f6f0e4;--bronze:#7c1c2e}
-body{background:#0a0809;isolation:isolate}
-.backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.top{background:#0a0809e6;border-bottom:2px solid #b3122f}
-.panel,.stat{background:#161113d9;border-color:#7c1c2e}
-dialog{background:#130f11}
-main h1,main h2,.brand span:last-child,.stat strong{color:#f0e8d8}
-main h2::after{content:"";display:block;width:48px;height:3px;background:#b3122f;margin-top:6px}
-.brand span:first-child{color:transparent;border:0;background:url("%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='%23b3122f'/%3E%3Cg fill='%230a0809'%3E%3Ccircle cx='24' cy='11' r='6'/%3E%3Ccircle cx='36.4' cy='20' r='6'/%3E%3Ccircle cx='31.6' cy='34.5' r='6'/%3E%3Ccircle cx='16.4' cy='34.5' r='6'/%3E%3Ccircle cx='11.6' cy='20' r='6'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23f0e8d8'/%3E%3C/svg%3E") center/contain no-repeat;width:46px;height:46px}
-nav a[aria-current]{border-color:#b3122f}
-/* film-strip frame */
-.poster{border:0;border-radius:22px 4px 22px 4px;background-color:#050405;outline:1px solid #f0e8d855;outline-offset:3px}
-.poster::after{content:"";position:absolute;inset:0;border:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(#f0e8d8 0 7px,transparent 7px 17px) left 4px top/6px 100% no-repeat,repeating-linear-gradient(#f0e8d8 0 7px,transparent 7px 17px) right 4px top/6px 100% no-repeat}
-.poster img{position:absolute;top:6px;left:14px;width:calc(100% - 28px);height:calc(100% - 12px);object-fit:cover;border-radius:10px 2px}
-.btn{transition:transform .15s,box-shadow .2s}.btn:active{transform:scale(.95)}
-.btn.gold{background:linear-gradient(120deg,#8e0e25,#c11736);color:#fff4e6;box-shadow:0 4px 18px #b3122f66}
-.poster{box-shadow:0 10px 26px #0007}
-.poster::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#f0e8d833 50%,transparent 60%) 150% 0/300% 100% no-repeat;transition:background-position .7s}
-.card:hover .poster::before,.card:active .poster::before{background-position:-50% 0}
-.card:hover .poster,.card:active .poster{border-color:var(--goldl);box-shadow:0 12px 34px #b3122f88}
-.enter .hero,.enter .stats>*,.enter .card,.enter .panel{animation:rise .6s both}
-.enter .stats>:nth-child(2),.enter .card:nth-child(2){animation-delay:.08s}
-.enter .stats>:nth-child(3),.enter .card:nth-child(3){animation-delay:.16s}
-.enter .stats>:nth-child(4),.enter .card:nth-child(n+4){animation-delay:.24s}
-.scores{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* ===== Noir cinema theme ===== */
+:root{--bg:#000;--char:#0c1119;--gold:#d8b56a;--goldl:#ecd39c;--bronze:#24344d}
+body{background:#000;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 120% 70% at 50% 0,#24508a,transparent 75%),radial-gradient(ellipse 90% 60% at 50% 110%,#1b3d6b,transparent 70%),#000}
+.top{position:sticky;top:0;justify-content:center;column-gap:8px;row-gap:2px;padding:12px 14px 22px;background:linear-gradient(#000 60%,#000000e6);border:0;clip-path:ellipse(130% 100% at 50% 0);transition:transform .9s cubic-bezier(.7,0,.2,1),clip-path .9s}
+.top.up{transform:translateY(-105%);clip-path:ellipse(70% 75% at 50% 0)}
+.top nav{order:1;flex:0 1 auto;width:auto;justify-content:center}
+.top-side{order:2;margin:0;width:auto}
+.brand{order:3;flex:0 0 auto;margin:2px auto 0;position:relative;left:28px;display:block;padding:2px 10px 2px 14px;font-size:16px;color:var(--gold);background:#000;border:1px solid #c9a45c88;border-radius:20px;white-space:nowrap}
+.top::after{content:"";order:2;flex-basis:100%;height:0}
+.panel,.stat{background:#0c1119d9;border-color:#24344d;border-radius:20px}
+.entry,.list .card,.result{border-radius:16px}
+.btn,input,select,textarea{border-radius:14px}
+.btn.gold{background:var(--gold);color:#0d0a05}
+dialog{background:#06080d;border-color:#d8b56a44;border-radius:28px}
+.hero{border:0;border-radius:30px;background:linear-gradient(120deg,#14284699,#000000b3);cursor:pointer}
+/* soft frames */
+.poster{overflow:hidden;border:0;border-radius:26px;background:linear-gradient(160deg,#ffffff1f,#ffffff08 45%,#d8b56a26);box-shadow:0 22px 45px #000c;transition:transform .5s,box-shadow .5s}
+.poster::after{display:none}
+.poster img{inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);border-radius:20px}
+.card:hover .poster{transform:translateY(-6px);box-shadow:0 26px 60px #24508a99}
+.list .poster{border-radius:10px}.list .poster img{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:8px}
 .film-head .poster{cursor:zoom-in}
+.film-stage{position:relative;isolation:isolate;padding:70px 16px 16px}
+.still{position:absolute;inset:0;z-index:-1;border-radius:22px;background:center top/cover no-repeat;opacity:.38;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+.scores{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .lightbox{width:auto;max-width:96vw;background:none;border:0;overflow:hidden}
-.lightbox img{display:block;height:88vh;max-width:94vw;object-fit:contain;animation:zoom .3s;cursor:zoom-out}
-@keyframes rise{from{opacity:0;transform:translateY(26px)}}
-@keyframes zoom{from{opacity:0;transform:scale(.8)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+.lightbox img{display:block;height:88vh;max-width:94vw;object-fit:contain;cursor:zoom-out}
+@media(max-width:700px){.top nav{overflow-x:visible;flex-wrap:wrap}.top nav a,.top .quiet{padding:0 7px;font-size:13px;min-height:36px}.film-stage{padding:50px 8px 8px}}
