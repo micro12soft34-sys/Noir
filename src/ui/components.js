@@ -64,27 +64,34 @@ async function tmdbPoster(film) {
   } catch { return null; }
 }
 
-/* The poster's signature colour: the most prominent vivid hue, ignoring near-black, near-white and grey */
+/* The poster's signature colour: the strongest family of vivid hues. Faces count for less, so they
+   do not decide every frame, and the colour returned is averaged from the poster's own pixels. */
 export function accent(data) {
-  const bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
+  const bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]); // weight, red, green, blue
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
-    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-    const light = (max + min) / 510;
-    if (d < 40 || light < .15 || light > .85) continue;
-    const hue = ((max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4) + 6) % 6;
-    const sat = d / (255 - Math.abs(max + min - 255));
-    const weight = sat * sat * (1 - Math.abs(light - .5));
-    const bin = bins[Math.floor(hue * 4) % 24];
-    bin[0] += weight; bin[1] += hue * 60 * weight; bin[2] += sat * weight; bin[3] += light * weight;
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    const light = (max * 2 - d) / 510;
+    if (d < 30 || light < .12 || light > .9) continue;
+    const hue = ((max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4) + 6) % 6 * 60;
+    const skin = hue > 8 && hue < 42 && d < 140 && light > .3 && light < .8;
+    const weight = (d / 255) ** 1.5 * (1 - Math.abs(light - .55)) * (skin ? .25 : 1);
+    const bin = bins[Math.floor(hue / 15) % 24];
+    bin[0] += weight; bin[1] += r * weight; bin[2] += g * weight; bin[3] += b * weight;
   }
-  const [w, h_, s, l] = bins.reduce((a, b) => (b[0] > a[0] ? b : a));
-  if (w < data.length / 4 * .004) return '#d9d2c3'; // black-and-white posters stay ivory
-  return `hsl(${Math.round(h_ / w)} ${Math.round(Math.max(.55, s / w) * 100)}% ${Math.round(Math.min(.7, Math.max(.52, l / w)) * 100)}%)`;
+  const families = bins.map((_, i) => [23, 0, 1].reduce((sum, step) => sum.map((v, k) => v + bins[(i + step) % 24][k]), [0, 0, 0, 0]));
+  const [w, ...rgb] = families.reduce((a, b) => (b[0] > a[0] ? b : a));
+  if (w < data.length / 4 * .003) return '#d9d2c3'; // black-and-white posters stay ivory
+  const [r, g, b] = rgb.map(v => v / w);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  const hue = ((max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4) + 6) % 6 * 60;
+  const sat = d / (255 - Math.abs(max + min - 255)), light = (max + min) / 510;
+  const clamp = (v, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v)) * 100);
+  return `hsl(${Math.round(hue)} ${clamp(sat, .4, .9)}% ${clamp(light, .52, .72)}%)`;
 }
 
 function tint(box, src) {
-  const id = `noir-edge:${src}`;
+  const id = `noir-edge2:${src}`;
   try { const saved = localStorage.getItem(id); if (saved) return box.style.setProperty('--edge', saved); } catch {}
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
