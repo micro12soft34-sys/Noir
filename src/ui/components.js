@@ -1,0 +1,51 @@
+import { h, link, safeUrl } from './dom.js';
+
+const TONES = ['#222C3C', '#263B32', '#512C34', '#57412D', '#2d2a3b', '#3b2f26'];
+const tone = text => TONES[[...text].reduce((n, c) => n + c.codePointAt(0), 0) % TONES.length];
+
+export const posterCredit = film => film.metadataSource?.posterAttribution || null;
+
+/** A remote poster is shown only when its attribution is present. */
+export function poster(film) {
+  const box = h('div', { class: 'poster' },
+    h('span', { class: 'art', dir: 'auto', 'aria-hidden': 'true' }, film.title),
+    film.status === 'watched' && h('span', { class: 'badge' }, 'Watched'));
+  box.style.setProperty('--tone', tone(film.title));
+  const src = posterCredit(film) && safeUrl(film.posterUrl);
+  if (src) {
+    const img = h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+    img.addEventListener('error', () => img.remove()); // offline: fall back to the NOIR placeholder
+    box.append(img);
+  }
+  return box;
+}
+
+export function credits(film) {
+  const source = film.metadataSource;
+  if (!source || typeof source !== 'object') return null;
+  const lines = [];
+  const p = source.posterAttribution;
+  if (p && film.posterUrl) lines.push(h('p', {}, 'Image: ', link(p.url, p.creditLine || p.title || 'Wikimedia Commons'),
+    p.license && [' · ', link(p.licenseUrl, p.license)]));
+  const s = source.synopsisAttribution;
+  if (s && film.overview) lines.push(h('p', {}, 'Synopsis: ', link(s.url, `Wikipedia — ${s.title || film.title}`),
+    ' · ', link(s.licenseUrl, s.license || 'CC BY-SA 4.0')));
+  if (source.url) lines.push(h('p', {}, 'Film data: ', link(source.url, 'Wikidata'), ' · CC0'));
+  return lines.length ? h('div', { class: 'small muted' }, lines) : null;
+}
+
+export const stars = rating => rating == null ? 'Unrated' : `★ ${rating} / 5`;
+
+export function card(film, open) {
+  return h('button', { type: 'button', class: 'card', 'data-id': film.id, onclick: () => open(film.id) },
+    poster(film),
+    h('span', {},
+      h('span', { class: 'name', dir: 'auto' }, film.title),
+      h('span', { class: 'meta' }, [film.releaseYear ?? 'Year unknown', film.status === 'watched' ? 'Watched' : 'Watchlist', film.isFavorite && '♥'].filter(Boolean).join(' · '))),
+    h('span', { class: 'meta' }, film.userRating != null && stars(film.userRating)));
+}
+
+export const films = (list, open, layout = 'grid', emptyText = 'No films here yet.') =>
+  list.length ? h('div', { class: layout }, list.map(f => card(f, open))) : h('p', { class: 'empty' }, emptyText);
+
+export const split = value => String(value || '').split(',').map(s => s.trim()).filter(Boolean);
