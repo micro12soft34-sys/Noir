@@ -97,3 +97,34 @@ dialog::backdrop{background:#000c}
   main h2{margin-bottom:.7em}
   .grid,.grid.strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px}
 }
+
+/* ===== Gold theme and motion ===== */
+:root{--bg:#1d1610;--char:#2a2017;--gold:#D4AF57;--goldl:#F3D98B;--bronze:#80602f}
+body{background:linear-gradient(160deg,#2b2013,#1b1510 45%,#241a10) fixed;position:relative;isolation:isolate}
+body::before,body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none}
+body::before{background:radial-gradient(circle at 25% 25%,#d4af5738,transparent 38%),radial-gradient(circle at 80% 70%,#f3d98b24,transparent 34%);animation:glow 18s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(#f3d98b66 1px,transparent 2px),radial-gradient(#d4af5744 1px,transparent 2px);background-size:170px 190px,110px 130px;animation:dust 40s linear infinite}
+.top{background:#21190ff2;box-shadow:0 4px 24px #d4af5722}
+.panel,.stat{background:linear-gradient(150deg,#362916,#221a11);border-color:#80602f}
+dialog{background:#1f1810}
+.brand span:last-child,main h1,main h2,.stat strong{background:linear-gradient(100deg,#b8902f,#fff0b8 45%,#d4af57 70%,#b8902f);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+.btn{transition:transform .15s,box-shadow .2s}.btn:active{transform:scale(.95)}
+.btn.gold{background:linear-gradient(120deg,#b8902f,#f3d98b,#c69c3d);box-shadow:0 4px 18px #d4af5755}
+.poster{box-shadow:0 10px 26px #0007}
+.poster::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#fff4c855 50%,transparent 60%) 150% 0/300% 100% no-repeat;transition:background-position .7s}
+.card:hover .poster::before,.card:active .poster::before{background-position:-50% 0}
+.card:hover .poster,.card:active .poster{border-color:var(--goldl);box-shadow:0 12px 34px #d4af5766}
+.enter .hero,.enter .stats>*,.enter .card,.enter .panel{animation:rise .6s both}
+.enter .stats>:nth-child(2),.enter .card:nth-child(2){animation-delay:.08s}
+.enter .stats>:nth-child(3),.enter .card:nth-child(3){animation-delay:.16s}
+.enter .stats>:nth-child(4),.enter .card:nth-child(n+4){animation-delay:.24s}
+.scores{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.film-head .poster{cursor:zoom-in}
+.lightbox{width:auto;max-width:96vw;background:none;border:0;overflow:hidden}
+.lightbox img{display:block;height:88vh;max-width:94vw;object-fit:contain;animation:zoom .3s;cursor:zoom-out}
+@keyframes glow{to{transform:translate(8%,6%) scale(1.1)}}
+@keyframes dust{to{transform:translateY(-190px)}}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+@keyframes zoom{from{opacity:0;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
