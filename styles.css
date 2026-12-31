@@ -127,3 +127,6 @@ dialog{background:#06080d;border-color:#d8b56a44;border-radius:28px}
 .lightbox{width:auto;max-width:96vw;background:none;border:0;overflow:hidden}
 .lightbox img{display:block;height:88vh;max-width:94vw;object-fit:contain;cursor:zoom-out}
 @media(max-width:700px){.top nav{overflow-x:visible;flex-wrap:wrap}.top nav a,.top .quiet{padding:0 7px;font-size:13px;min-height:36px}.film-stage{padding:50px 8px 8px}}
+/* frame edge in each poster's own colour */
+.poster{border:2px solid var(--edge,#d9d2c355);box-shadow:0 22px 45px #000c,0 0 18px -4px var(--edge,transparent)}
+.card:hover .poster{border-color:var(--edge,#d9d2c3);box-shadow:0 26px 60px #000c,0 0 30px -2px var(--edge,#24508a99)}
