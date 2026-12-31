@@ -43,7 +43,28 @@ function findPoster(film) {
   return pending.get(id);
 }
 
-/** A saved poster is used first; otherwise one is looked up on Wikipedia. */
+export const TMDB_KEY = 'noir-tmdb-key';
+async function tmdbPoster(film) {
+  let key = null;
+  try { key = localStorage.getItem(TMDB_KEY); } catch {}
+  if (!key) return null;
+  const id = `noir-tmdb:${film.title}|${film.releaseYear || ''}`;
+  try { const saved = localStorage.getItem(id); if (saved) return saved; } catch {}
+  const token = key.startsWith('eyJ'); // the long "Read Access Token" also works
+  const url = new URL('https://api.themoviedb.org/3/search/movie');
+  url.search = new URLSearchParams({ query: film.title, ...(film.releaseYear && { year: film.releaseYear }), ...(!token && { api_key: key }) });
+  try {
+    const res = await fetch(url, { referrerPolicy: 'no-referrer', headers: token ? { Authorization: `Bearer ${key}` } : {} });
+    if (!res.ok) return null;
+    const hit = (await res.json()).results?.find(m => m.poster_path && [m.title, m.original_title].some(t => norm(t) === norm(film.title)));
+    if (!hit) return null;
+    const src = `https://image.tmdb.org/t/p/w780${hit.poster_path}`;
+    try { localStorage.setItem(id, src); } catch {}
+    return src;
+  } catch { return null; }
+}
+
+/** TMDB is used first when a key is saved; then a saved poster; otherwise one is looked up on Wikipedia. */
 export function poster(film) {
   const box = h('div', { class: 'poster' },
     h('span', { class: 'art', dir: 'auto', 'aria-hidden': 'true' }, film.title),
@@ -56,8 +77,11 @@ export function poster(film) {
     img.addEventListener('error', () => img.remove()); // offline: fall back to the NOIR placeholder
     box.append(img);
   };
-  if (posterCredit(film) && film.posterUrl) show(film.posterUrl);
-  else findPoster(film).then(show);
+  tmdbPoster(film).then(src => {
+    if (src) show(src);
+    else if (posterCredit(film) && film.posterUrl) show(film.posterUrl);
+    else findPoster(film).then(show);
+  });
   return box;
 }
 
