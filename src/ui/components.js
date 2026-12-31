@@ -5,18 +5,59 @@ const tone = text => TONES[[...text].reduce((n, c) => n + c.codePointAt(0), 0) %
 
 export const posterCredit = film => film.metadataSource?.posterAttribution || null;
 
-/** A remote poster is shown only when its attribution is present. */
+const KEY = 'noir-poster:';
+const norm = t => String(t).replace(/\s*\([^)]*\)$/, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const pending = new Map();
+let queue = Promise.resolve(); // one request at a time, to stay within Wikipedia's limits
+
+/** Best film article for this title and year, or null. */
+export function pickPoster(pages, film) {
+  const year = String(film.releaseYear || '');
+  const matches = pages.filter(p => p.thumbnail && norm(p.title) === norm(film.title) && /film|movie/i.test(p.description || ''))
+    .sort((a, b) => a.index - b.index);
+  const hit = year ? matches.find(p => `${p.title} ${p.description}`.includes(year)) : matches[0];
+  return hit?.thumbnail.source || null;
+}
+
+async function searchPoster(film) {
+  const url = new URL('https://en.wikipedia.org/w/api.php');
+  url.search = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', origin: '*',
+    generator: 'search', gsrsearch: `${film.title} ${film.releaseYear || ''} film`, gsrlimit: '10',
+    prop: 'pageimages|description', piprop: 'thumbnail', pithumbsize: '500', pilicense: 'any', pilimit: '10' });
+  const res = await fetch(url, { referrerPolicy: 'no-referrer' });
+  if (!res.ok) throw new Error(res.status);
+  return pickPoster((await res.json()).query?.pages || [], film);
+}
+
+function findPoster(film) {
+  const id = `${KEY}${film.title}|${film.releaseYear || ''}`;
+  try { const saved = localStorage.getItem(id); if (saved) return Promise.resolve(saved); } catch {}
+  if (!pending.has(id)) {
+    const job = queue.then(() => searchPoster(film)).then(src => {
+      if (src) try { localStorage.setItem(id, src); } catch {}
+      return src;
+    }).catch(() => { pending.delete(id); return null; }); // offline: try again next time
+    queue = job;
+    pending.set(id, job);
+  }
+  return pending.get(id);
+}
+
+/** A saved poster is used first; otherwise one is looked up on Wikipedia. */
 export function poster(film) {
   const box = h('div', { class: 'poster' },
     h('span', { class: 'art', dir: 'auto', 'aria-hidden': 'true' }, film.title),
     film.status === 'watched' && h('span', { class: 'badge' }, 'Watched'));
   box.style.setProperty('--tone', tone(film.title));
-  const src = posterCredit(film) && safeUrl(film.posterUrl);
-  if (src) {
+  const show = url => {
+    const src = url && safeUrl(url);
+    if (!src) return;
     const img = h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
     img.addEventListener('error', () => img.remove()); // offline: fall back to the NOIR placeholder
     box.append(img);
-  }
+  };
+  if (posterCredit(film) && film.posterUrl) show(film.posterUrl);
+  else findPoster(film).then(show);
   return box;
 }
 
