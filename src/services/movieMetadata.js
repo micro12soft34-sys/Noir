@@ -1,3 +1,4 @@
+import { hasTmdb, tmdbSearch, tmdbDetails } from './tmdb.js';
 /**
  * NOIR — Optional Movie Metadata Service (reviewed and repaired)
  *
@@ -385,6 +386,7 @@ function statusForError(error) {
 }
 
 export async function searchMovies(query, options = {}) {
+  if (hasTmdb() && !options.fetchImpl && String(query).trim().length >= 2) return tmdbSearch(String(query));
   if (typeof query !== "string" || query.trim().length < 2 || query.trim().length > MAX_QUERY_LENGTH) {
     return makeFailure("invalid_query", `Enter between 2 and ${MAX_QUERY_LENGTH} characters.`, "wikidata");
   }
@@ -409,6 +411,7 @@ export async function searchMovies(query, options = {}) {
 }
 
 export async function getMovieDetails(externalId, options = {}) {
+  if (String(externalId).startsWith('tmdb:')) return tmdbDetails(externalId);
   const parsed = parseExternalId(externalId);
   if (!parsed) return { ok: false, status: "invalid_id", provider: "wikidata", message: "Expected a Wikidata QID (for example Q134773).", movie: null };
   if (isBrowserOffline()) return { ok: false, status: "offline", provider: "wikidata", message: "Offline: metadata lookup is unavailable. Manual movie entry remains available.", movie: null };
