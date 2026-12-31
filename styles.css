@@ -98,22 +98,27 @@ dialog::backdrop{background:#000c}
   .grid,.grid.strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px}
 }
 
-/* ===== Gold theme and motion ===== */
-:root{--bg:#1d1610;--char:#2a2017;--gold:#D4AF57;--goldl:#F3D98B;--bronze:#80602f}
-body{background:linear-gradient(160deg,#2b2013,#1b1510 45%,#241a10) fixed;position:relative;isolation:isolate}
-body::before,body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none}
-body::before{background:radial-gradient(circle at 25% 25%,#d4af5738,transparent 38%),radial-gradient(circle at 80% 70%,#f3d98b24,transparent 34%);animation:glow 18s ease-in-out infinite alternate}
-body::after{background-image:radial-gradient(#f3d98b66 1px,transparent 2px),radial-gradient(#d4af5744 1px,transparent 2px);background-size:170px 190px,110px 130px;animation:dust 40s linear infinite}
-.top{background:#21190ff2;box-shadow:0 4px 24px #d4af5722}
-.panel,.stat{background:linear-gradient(150deg,#362916,#221a11);border-color:#80602f}
-dialog{background:#1f1810}
-.brand span:last-child,main h1,main h2,.stat strong{background:linear-gradient(100deg,#b8902f,#fff0b8 45%,#d4af57 70%,#b8902f);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+/* ===== Noir theme: black = the night, crimson = the curtain, ivory = screen light ===== */
+:root{--bg:#0a0809;--char:#161113;--gold:#e9dfcc;--goldl:#f6f0e4;--bronze:#7c1c2e}
+body{background:#0a0809;isolation:isolate}
+.backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.top{background:#0a0809e6;border-bottom:2px solid #b3122f}
+.panel,.stat{background:#161113d9;border-color:#7c1c2e}
+dialog{background:#130f11}
+main h1,main h2,.brand span:last-child,.stat strong{color:#f0e8d8}
+main h2::after{content:"";display:block;width:48px;height:3px;background:#b3122f;margin-top:6px}
+.brand span:first-child{color:transparent;border:0;background:url("%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='%23b3122f'/%3E%3Cg fill='%230a0809'%3E%3Ccircle cx='24' cy='11' r='6'/%3E%3Ccircle cx='36.4' cy='20' r='6'/%3E%3Ccircle cx='31.6' cy='34.5' r='6'/%3E%3Ccircle cx='16.4' cy='34.5' r='6'/%3E%3Ccircle cx='11.6' cy='20' r='6'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23f0e8d8'/%3E%3C/svg%3E") center/contain no-repeat;width:46px;height:46px}
+nav a[aria-current]{border-color:#b3122f}
+/* film-strip frame */
+.poster{border:0;border-radius:22px 4px 22px 4px;background-color:#050405;outline:1px solid #f0e8d855;outline-offset:3px}
+.poster::after{content:"";position:absolute;inset:0;border:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(#f0e8d8 0 7px,transparent 7px 17px) left 4px top/6px 100% no-repeat,repeating-linear-gradient(#f0e8d8 0 7px,transparent 7px 17px) right 4px top/6px 100% no-repeat}
+.poster img{position:absolute;top:6px;left:14px;width:calc(100% - 28px);height:calc(100% - 12px);object-fit:cover;border-radius:10px 2px}
 .btn{transition:transform .15s,box-shadow .2s}.btn:active{transform:scale(.95)}
-.btn.gold{background:linear-gradient(120deg,#b8902f,#f3d98b,#c69c3d);box-shadow:0 4px 18px #d4af5755}
+.btn.gold{background:linear-gradient(120deg,#8e0e25,#c11736);color:#fff4e6;box-shadow:0 4px 18px #b3122f66}
 .poster{box-shadow:0 10px 26px #0007}
-.poster::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#fff4c855 50%,transparent 60%) 150% 0/300% 100% no-repeat;transition:background-position .7s}
+.poster::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#f0e8d833 50%,transparent 60%) 150% 0/300% 100% no-repeat;transition:background-position .7s}
 .card:hover .poster::before,.card:active .poster::before{background-position:-50% 0}
-.card:hover .poster,.card:active .poster{border-color:var(--goldl);box-shadow:0 12px 34px #d4af5766}
+.card:hover .poster,.card:active .poster{border-color:var(--goldl);box-shadow:0 12px 34px #b3122f88}
 .enter .hero,.enter .stats>*,.enter .card,.enter .panel{animation:rise .6s both}
 .enter .stats>:nth-child(2),.enter .card:nth-child(2){animation-delay:.08s}
 .enter .stats>:nth-child(3),.enter .card:nth-child(3){animation-delay:.16s}
@@ -122,9 +127,6 @@ dialog{background:#1f1810}
 .film-head .poster{cursor:zoom-in}
 .lightbox{width:auto;max-width:96vw;background:none;border:0;overflow:hidden}
 .lightbox img{display:block;height:88vh;max-width:94vw;object-fit:contain;animation:zoom .3s;cursor:zoom-out}
-@keyframes glow{to{transform:translate(8%,6%) scale(1.1)}}
-@keyframes dust{to{transform:translateY(-190px)}}
-@keyframes shine{to{background-position:-250% 0}}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}}
 @keyframes zoom{from{opacity:0;transform:scale(.8)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
