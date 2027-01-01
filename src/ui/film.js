@@ -89,19 +89,19 @@ export function openFilm(id, startTab = 'overview') {
           ? [h('a', { class: 'btn gold', href: film.watchUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Watch Film')]
           : [
               h('a', {
-                class: 'btn gold',
+                class: 'btn faselhd',
                 href: `https://www.faselhd.cc/?s=${encodeURIComponent(`${film.title} ${film.releaseYear ?? ''}`.trim())}`,
                 target: '_blank',
                 rel: 'noopener noreferrer'
               }, 'Search on FaselHD'),
               h('a', {
-                class: 'btn',
+                class: 'btn egydead',
                 href: `https://tv12.egydead.live/?s=${encodeURIComponent(`${film.title} ${film.releaseYear ?? ''}`.trim())}`,
                 target: '_blank',
                 rel: 'noopener noreferrer'
               }, 'Search on EgyDead')
             ]),
-        h('button', { type: 'button', class: 'btn', 'data-action': 'edit', onclick: () => { mode = 'edit'; draw(); } }, 'Edit details'),
+        h('button', { type: 'button', class: 'btn edit-film', 'data-action': 'edit', onclick: () => { mode = 'edit'; draw(); } }, 'Edit details'),
         h('button', { type: 'button', class: 'btn danger', 'data-action': 'delete', onclick: () => destroy(film) }, 'Delete film')));
   }
 
