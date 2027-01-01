@@ -218,3 +218,11 @@ main.from-left{animation:from-left .48s cubic-bezier(.22,1,.36,1)}
 @keyframes from-right{from{opacity:0;transform:translate3d(52px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes from-left{from{opacity:0;transform:translate3d(-52px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media(prefers-reduced-motion:reduce){main.from-right,main.from-left{animation:none!important}main{transition:none!important;transform:none!important}}
+
+/* ===== Floating halo frames + poster reflections ===== */
+body{background:#050508}
+body::before,body::after{display:none}
+.ambient{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.poster,.card:hover .poster{border:0;box-shadow:0 0 30px -2px color-mix(in srgb,var(--edge,#8a93b0) 70%,transparent),0 14px 26px #000c,0 28px 18px -18px var(--edge,#8a93b0)}
+.card:hover .poster{box-shadow:0 0 44px 2px color-mix(in srgb,var(--edge,#8a93b0) 80%,transparent),0 20px 34px #000c,0 34px 20px -18px var(--edge,#8a93b0)}
+.list .poster{box-shadow:0 0 10px -2px var(--edge,#8a93b0)}
