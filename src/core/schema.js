@@ -4,7 +4,7 @@ import { generateId, isValidId } from './idGenerator.js';
 export const SCHEMA_VERSION = '1.0.0';
 const CANONICAL_KEYS = new Set([
   'id','title','originalTitle','releaseYear','overview','posterUrl','backdropUrl','director',
-  'cast','genres','country','runtimeMinutes','status','isFavorite','userRating','journal',
+  'cast','genres','country','runtimeMinutes','watchUrl','status','isFavorite','userRating','journal',
   'watchSessions','createdAt','updatedAt','metadataSource','_legacy'
 ]);
 
@@ -29,6 +29,7 @@ export function createMovieRecord(data = {}) {
     genres: stringArray(data.genres),
     country: nullableString(data.country),
     runtimeMinutes: normalizeRuntime(data.runtimeMinutes),
+    watchUrl: normalizeUrl(data.watchUrl),
     status: data.status === 'watched' || data.watched === true ? 'watched' : 'watchlist',
     isFavorite: Boolean(data.isFavorite ?? data.favorite),
     userRating: rating,
@@ -70,6 +71,7 @@ function nullableString(value) { return typeof value === 'string' && value.lengt
 function stringArray(value) { return Array.isArray(value) ? value.filter(item => typeof item === 'string') : []; }
 function normalizeYear(value) { if (value == null || value === '') return null; const n = Number(value); return Number.isInteger(n) && n >= 1888 && n <= 2100 ? n : null; }
 function normalizeRuntime(value) { if (value == null || value === '') return null; const n = Number(value); return Number.isFinite(n) && n >= 0 && n <= 1000 ? Math.floor(n) : null; }
+function normalizeUrl(value) { if (typeof value !== 'string') return null; const t = value.trim(); return /^https?:\/\//i.test(t) ? t : null; }
 function normalizeRating(value) { if (value == null || value === '') return null; const n = Number(value); return Number.isFinite(n) && n >= 0 && n <= 5 ? Math.round(n * 2) / 2 : null; }
 export function cloneMovieRecord(record) { return structuredClone(record); }
 export function isDuplicate(a, b) {
