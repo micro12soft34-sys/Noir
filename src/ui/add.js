@@ -4,14 +4,14 @@ import { store, create } from './store.js';
 import { movieMetadata } from '../services/movieMetadata.js';
 import { split } from './components.js';
 
-const FIELDS = [['title', 'Title'], ['originalTitle', 'Original title'], ['releaseYear', 'Release year'], ['runtimeMinutes', 'Runtime (minutes)'], ['director', 'Director'], ['country', 'Country'], ['cast', 'Cast (comma separated)'], ['genres', 'Genres (comma separated)']];
+const FIELDS = [['title', 'Title'], ['originalTitle', 'Original title'], ['releaseYear', 'Release year'], ['runtimeMinutes', 'Runtime (minutes)'], ['director', 'Director'], ['country', 'Country'], ['cast', 'Cast (comma separated)'], ['genres', 'Genres (comma separated)'], ['watchUrl', 'Direct watch URL (FaselHD / EgyDead — optional)']];
 const NUMBERS = { releaseYear: [1888, 2100], runtimeMinutes: [0, 1000] };
 
 export function filmForm(film = {}) {
   const inputs = FIELDS.map(([name, label]) => {
     const range = NUMBERS[name];
     const value = Array.isArray(film[name]) ? film[name].join(', ') : film[name] ?? '';
-    return h('label', { class: 'field' }, label, h('input', { name, dir: 'auto', value, required: name === 'title', ...(range ? { type: 'number', min: range[0], max: range[1], step: 1 } : {}) }));
+    return h('label', { class: 'field' }, label, h('input', { name, dir: name === 'watchUrl' ? 'ltr' : 'auto', value, required: name === 'title', ...(name === 'watchUrl' ? { type: 'url', placeholder: 'https://...' } : {}), ...(range ? { type: 'number', min: range[0], max: range[1], step: 1 } : {}) }));
   });
   return h('form', {}, h('div', { class: 'cols' }, inputs),
     h('label', { class: 'field' }, 'Synopsis', h('textarea', { name: 'overview', dir: 'auto', value: film.overview || '' })));
@@ -22,7 +22,7 @@ export function readForm(form) {
   const text = key => v[key].trim() || null;
   const number = key => v[key] === '' ? null : Number(v[key]);
   return { title: v.title.trim(), originalTitle: text('originalTitle'), releaseYear: number('releaseYear'), runtimeMinutes: number('runtimeMinutes'),
-    director: text('director'), country: text('country'), cast: split(v.cast), genres: split(v.genres), overview: v.overview.trim() };
+    director: text('director'), country: text('country'), cast: split(v.cast), genres: split(v.genres), watchUrl: /^https?:\/\//i.test((v.watchUrl || '').trim()) ? v.watchUrl.trim() : null, overview: v.overview.trim() };
 }
 
 /**
@@ -32,7 +32,7 @@ export function readForm(form) {
 export function mergeMetadata(current, movie, previousSource, currentPoster) {
   const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length);
   const fields = { ...current };
-  for (const [name] of [...FIELDS, ['overview']]) if (empty(fields[name]) && !empty(movie[name])) fields[name] = movie[name];
+  for (const [name] of [...FIELDS.filter(([n]) => n !== 'watchUrl'), ['overview']]) if (empty(fields[name]) && !empty(movie[name])) fields[name] = movie[name];
   const before = previousSource && typeof previousSource === 'object' ? previousSource : {};
   const incoming = movie.metadataSource || {};
   const tookPoster = !currentPoster && movie.posterUrl && incoming.posterAttribution;

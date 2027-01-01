@@ -85,12 +85,22 @@ export function openFilm(id, startTab = 'overview') {
       rows.map(([k, v]) => h('p', {}, h('span', { class: 'muted' }, `${k}: `), h('span', { dir: 'auto' }, v || '—'))),
       credits(film),
       h('div', { class: 'row' },
-        h('a', {
-          class: 'btn gold',
-          href: `https://www.faselhd.cc/search?query=${encodeURIComponent(`${film.title} ${film.releaseYear ?? ''}`.trim())}`,
-          target: '_blank',
-          rel: 'noopener noreferrer'
-        }, 'Search on FaselHD'),
+        ...(typeof film.watchUrl === 'string' && /^https?:\/\//i.test(film.watchUrl)
+          ? [h('a', { class: 'btn gold', href: film.watchUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Watch Film')]
+          : [
+              h('a', {
+                class: 'btn gold',
+                href: `https://www.faselhd.cc/?s=${encodeURIComponent(`${film.title} ${film.releaseYear ?? ''}`.trim())}`,
+                target: '_blank',
+                rel: 'noopener noreferrer'
+              }, 'Search on FaselHD'),
+              h('a', {
+                class: 'btn',
+                href: `https://tv12.egydead.live/?s=${encodeURIComponent(`${film.title} ${film.releaseYear ?? ''}`.trim())}`,
+                target: '_blank',
+                rel: 'noopener noreferrer'
+              }, 'Search on EgyDead')
+            ]),
         h('button', { type: 'button', class: 'btn', 'data-action': 'edit', onclick: () => { mode = 'edit'; draw(); } }, 'Edit details'),
         h('button', { type: 'button', class: 'btn danger', 'data-action': 'delete', onclick: () => destroy(film) }, 'Delete film')));
   }
