@@ -226,3 +226,9 @@ body::before,body::after{display:none}
 .poster,.card:hover .poster{border:0;box-shadow:0 0 30px -2px color-mix(in srgb,var(--edge,#8a93b0) 70%,transparent),0 14px 26px #000c,0 28px 18px -18px var(--edge,#8a93b0)}
 .card:hover .poster{box-shadow:0 0 44px 2px color-mix(in srgb,var(--edge,#8a93b0) 80%,transparent),0 20px 34px #000c,0 34px 20px -18px var(--edge,#8a93b0)}
 .list .poster{box-shadow:0 0 10px -2px var(--edge,#8a93b0)}
+/* stronger halo: the picture fills the whole frame */
+.poster{background-clip:border-box;border-radius:16px}
+.poster img,.list .poster img{inset:0;width:100%;height:100%;border-radius:inherit}
+.poster,.card:hover .poster{box-shadow:0 0 22px 3px var(--edge,#8a93b0),0 0 60px 6px color-mix(in srgb,var(--edge,#8a93b0) 55%,transparent),0 30px 18px -14px var(--edge,#8a93b0)}
+.list .poster{border-radius:10px;box-shadow:0 0 12px 1px var(--edge,#8a93b0)}
+.hero,.film-head{background:transparent;box-shadow:none}
