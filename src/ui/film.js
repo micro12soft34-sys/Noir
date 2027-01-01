@@ -91,7 +91,7 @@ export function openFilm(id, startTab = 'overview') {
           target: '_blank',
           rel: 'noopener noreferrer'
         }, 'Search on FaselHD'),
-        h('button', { type: 'button', class: 'btn', 'data-action': 'edit', onclick: () => { mode = 'edit'; draw(); } },
+        h('button', { type: 'button', class: 'btn', 'data-action': 'edit', onclick: () => { mode = 'edit'; draw(); } }, 'Edit details'),
         h('button', { type: 'button', class: 'btn danger', 'data-action': 'delete', onclick: () => destroy(film) }, 'Delete film')));
   }
 
