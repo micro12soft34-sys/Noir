@@ -1,3 +1,4 @@
+import './ambient.js';
 import { tmdb, hasTmdb } from '../services/tmdb.js';
 import { h, link, toast } from './dom.js';
 import { TMDB_KEY } from './components.js';
