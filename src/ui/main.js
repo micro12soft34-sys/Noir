@@ -1,4 +1,5 @@
 import './fx.js';
+import './extras.js';
 import { h, toast, downloadText, openDialog, isDirty } from './dom.js';
 import { store, repo, refresh, onChange } from './store.js';
 import { home, collection } from './views.js';
