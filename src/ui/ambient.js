@@ -32,7 +32,7 @@ function draw(time) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, size);
     g.addColorStop(0, colour);
     g.addColorStop(1, 'transparent');
-    ctx.globalAlpha = .5 * next;
+    ctx.globalAlpha = .17 * next;
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   }
