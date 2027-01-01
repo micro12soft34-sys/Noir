@@ -28,11 +28,11 @@ function draw(time) {
     i++;
     const x = (r.left + r.width / 2 + Math.sin(t / 7 + i) * 30) / 6;
     const y = (r.top + r.height / 2 + Math.cos(t / 9 + i) * 30) / 6;
-    const size = Math.max(r.width * 1.5, 220) / 6;
+    const size = Math.max(r.width * 1.7, 300) / 6;
     const g = ctx.createRadialGradient(x, y, 0, x, y, size);
     g.addColorStop(0, colour);
     g.addColorStop(1, 'transparent');
-    ctx.globalAlpha = .22 * next;
+    ctx.globalAlpha = .5 * next;
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   }
